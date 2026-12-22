@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>من كتاب إلى بودكاست</title>
+<meta name="description" content="ارفع كتاباً بصيغة PDF واحصل على حلقة بودكاست حوارية بالفصحى بين عالمين، بصوتين مختلفين، مع النص الكامل وملف صوتي قابل للتحميل.">
+<meta name="theme-color" content="#0e2f2c">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%230e2f2c'/><g fill='none' stroke='%23e3b23c' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'><path d='M40 62c0-6 5-11 11-11h38v92H51c-6 0-11-5-11-11z'/><path d='M152 62c0-6-5-11-11-11H103v92h38c6 0 11-5 11-11z'/><path d='M96 143v18'/></g><circle cx='96' cy='52' r='9' fill='%234fbf9f'/></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%230e2f2c'/><g fill='none' stroke='%23e3b23c' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'><path d='M40 62c0-6 5-11 11-11h38v92H51c-6 0-11-5-11-11z'/><path d='M152 62c0-6-5-11-11-11H103v92h38c6 0 11-5 11-11z'/><path d='M96 143v18'/></g><circle cx='96' cy='52' r='9' fill='%234fbf9f'/></svg>">
+<style>
+  :root{
+    --bg:#0b2320; --bg2:#0f2f2b; --card:#123732; --card2:#164039;
+    --line:#1f534b; --ink:#f2efe6; --muted:#a8bdb6; --gold:#e3b23c;
+    --green:#4fbf9f; --red:#e2705c;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 80% -10%, #14453d 0%, var(--bg) 55%) fixed;
+    color:var(--ink);
+    font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+    line-height:1.7; -webkit-text-size-adjust:100%;
+    padding-bottom:48px;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:0 16px}
+  header.top{padding:28px 0 10px}
+  .brand{display:flex;gap:12px;align-items:center}
+  .mark{width:44px;height:44px;border-radius:12px;background:linear-gradient(160deg,#1c5c50,#0d2b27);display:grid;place-items:center;border:1px solid var(--line);flex:0 0 auto}
+  .mark svg{width:24px;height:24px;stroke:var(--gold);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  h1{font-size:1.35rem;margin:0;letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:.92rem;margin:6px 0 0}
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:14px 0;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  .card h2{font-size:1.02rem;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+  .num{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#20180a;font-weight:700;display:grid;place-items:center;font-size:.85rem;flex:0 0 auto}
+  label.field{display:block;margin:10px 0 4px;font-size:.88rem;color:var(--muted)}
+  input[type=text],input[type=password],select,textarea{
+    width:100%;background:#0c2825;color:var(--ink);border:1px solid var(--line);
+    border-radius:10px;padding:11px 12px;font:inherit;font-size:.95rem
+  }
+  textarea{min-height:110px;resize:vertical}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row > *{flex:1 1 160px}
+  button{
+    font:inherit;font-weight:600;border-radius:12px;border:1px solid transparent;
+    padding:12px 16px;cursor:pointer;background:var(--gold);color:#1d1607;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px
+  }
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  button.small{padding:8px 12px;font-size:.88rem}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .drop{
+    border:1.5px dashed var(--line);border-radius:14px;padding:20px;text-align:center;
+    color:var(--muted);cursor:pointer;background:#0c2825;transition:.15s
+  }
+  .drop.over{border-color:var(--gold);color:var(--ink)}
+  .drop strong{color:var(--ink);display:block;margin-bottom:4px}
+  .meta{font-size:.85rem;color:var(--muted);margin-top:8px;min-height:1.2em}
+  .bar{height:8px;background:#0a211f;border-radius:99px;overflow:hidden;margin-top:10px;display:none}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f8f78,var(--green));transition:width .25s}
+  .status{font-size:.88rem;color:var(--muted);margin-top:8px;min-height:1.2em;white-space:pre-wrap}
+  .status.err{color:var(--red)}
+  .status.ok{color:var(--green)}
+  details{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;background:#0c2825}
+  details summary{cursor:pointer;font-size:.9rem;color:var(--gold)}
+  details p, details li{font-size:.88rem;color:var(--muted)}
+  details a{color:var(--green)}
+  .script{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:12px;background:#0a2320;margin-top:12px}
+  .turn{margin:0 0 12px}
+  .who{font-size:.75rem;letter-spacing:.4px;color:var(--gold);display:block;margin-bottom:2px}
+  .turn.b .who{color:var(--green)}
+  .turn p{margin:0;font-size:.96rem}
+  .empty{color:var(--muted);font-size:.9rem}
+  audio{width:100%;margin-top:12px;border-radius:12px}
+  .note{font-size:.82rem;color:var(--muted);margin-top:14px;line-height:1.6}
+  .badge{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin-inline-start:6px}
+  .kbd{font-family:ui-monospace,Consolas,monospace;font-size:.82rem;background:#0a2320;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+  footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 5.5c0-.8.7-1.5 1.5-1.5H12v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H12v16h6.5a1.5 1.5 0 0 0 1.5-1.5z"/><path d="M12 20v2"/><circle cx="12" cy="3.2" r="1.2"/></svg>
+      </span>
+      <div>
+        <h1>من كتاب إلى بودكاست</h1>
+        <p class="sub">ارفع كتاباً PDF، واحصل على حلقة حوارية بالفصحى بين عالمين، بصوتين مختلفين، مع النص الكامل وملف MP3.</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2><span class="num">1</span> الكتاب</h2>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="اختر ملف PDF">
+      <strong>اختر ملف PDF أو اسحبه هنا</strong>
+      <span>يُقرأ الكتاب في هاتفك، ولا يُرفع إلى أي خادم.</span>
+    </div>
+    <input type="file" id="file" accept="application/pdf,.pdf" hidden>
+    <div class="meta" id="fileMeta"></div>
+    <div class="bar" id="extractBar"><i></i></div>
+    <div class="status" id="extractStatus"></div>
+
+    <details>
+      <summary>أو الصق نص الكتاب مباشرة</summary>
+      <label class="field" for="pasted">النص</label>
+      <textarea id="pasted" placeholder="الصق هنا نص الكتاب أو الفصل الذي تريد حلقة عنه..."></textarea>
+      <div class="actions"><button class="ghost small" id="usePasted" type="button">استخدم هذا النص</button></div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span> الإعدادات</h2>
+    <div class="row">
+      <div>
+        <label class="field" for="minutes">مدة الحلقة</label>
+        <select id="minutes">
+          <option value="10">10 دقائق</option>
+          <option value="15">15 دقيقة</option>
+          <option value="20">20 دقيقة</option>
+          <option value="25">25 دقيقة</option>
+          <option value="30">30 دقيقة</option>
+        </select>
+      </div>
+      <div>
+        <label class="field" for="model">محرك كتابة الحوار</label>
+        <select id="model">
+          <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+          <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite (أسرع)</option>
+          <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label class="field" for="voiceA">صوت العالم الأول (الشارح)</label>
+        <select id="voiceA"></select>
+      </div>
+      <div>
+        <label class="field" for="voiceB">صوت العالم الثاني (المناقش)</label>
+        <select id="voiceB"></select>
+      </div>
+    </div>
+    <label class="field" for="key">مفتاح Gemini (يبقى في هاتفك فقط)</label>
+    <input type="password" id="key" inputmode="text" autocomplete="off" spellcheck="false" placeholder="AIza...">
+    <details>
+      <summary>كيف أحصل على مفتاح مجاني؟</summary>
+      <ol>
+        <li>افتح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> بحسابك في Google.</li>
+        <li>اضغط <span class="kbd">Create API key</span> وانسخ المفتاح.</li>
+        <li>الصقه في الخانة أعلاه. يُحفظ في متصفح هاتفك فقط ولا يُرسل إلى أي جهة غير Google.</li>
+      </ol>
+      <p>الطبقة المجانية من Gemini تكفي لهذا الاستخدام، ولا تحتاج بطاقة بنكية. وإذا لم يكن معك مفتاح، جرّب الأصوات على نص جاهز من القسم الثالث.</p>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span> الحوار</h2>
+    <div class="actions">
+      <button id="makeScript" type="button">اكتب الحوار</button>
+      <button id="demo" class="ghost" type="button">جرّب الأصوات على نص جاهز</button>
+      <button id="downloadScript" class="ghost" type="button" disabled>حمّل النص</button>
+    </div>
+    <div class="bar" id="scriptBar"><i></i></div>
+    <div class="status" id="scriptStatus"></div>
+    <div class="script" id="scriptBox"><p class="empty">لم يُكتب الحوار بعد.</p></div>
+    <div class="meta" id="scriptMeta"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span> الصوت</h2>
+    <div class="actions">
+      <button id="makeAudio" type="button" disabled>أنتج الملف الصوتي MP3</button>
+      <button id="downloadAudio" class="ghost" type="button" disabled>حمّل MP3</button>
+    </div>
+    <div class="bar" id="audioBar"><i></i></div>
+    <div class="status" id="audioStatus"></div>
+    <audio id="player" controls hidden></audio>
+    <p class="note" id="audioNote"></p>
+  </section>
+
+  <p class="note">
+    الصوت من محرك <b>Edge</b> المجاني عبر <span class="kbd">freeapi.pro</span>: بلا مفتاح ولا تسجيل، ويُعاد ملف MP3 حقيقي.
+    كتابة الحوار تحتاج مفتاح Gemini المجاني، لأنها تحتاج نموذجاً لغوياً.
+    كل شيء يجري في متصفحك: الكتاب لا يُرفع إلى أي مكان، والنص يُرسل إلى Google وحدها عند توليد الحوار.
+  </p>
+  <footer>صنعه لك نابيل ركيكي · نسخة 1.0</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(s){ return document.querySelector(s); };
+  var sleep = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+
+  var LS = 'kitab_podcast_v1';
+  var defaults = { key:'', model:'gemini-2.5-flash', minutes:'20', voiceA:'voice-13', voiceB:'voice-25' };
+  var cfg = Object.assign({}, defaults, JSON.parse(localStorage.getItem(LS) || '{}'));
+  function saveCfg(){ try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch(e){} }
+
+  var state = { text:'', fileName:'', pages:0, title:'', turns:[], audioUrl:null, mp3Name:'' };
+
+  var FALLBACK_VOICES = [
+    {id:'voice-13', name:'سلمى', gender:'Female', country:'مصر', edgeVoice:'ar-EG-SalmaNeural'},
+    {id:'voice-14', name:'شاكر', gender:'Male', country:'مصر', edgeVoice:'ar-EG-ShakirNeural'},
+    {id:'voice-25', name:'جمال', gender:'Male', country:'المغرب', edgeVoice:'ar-MA-JamalNeural'},
+    {id:'voice-26', name:'منى', gender:'Female', country:'المغرب', edgeVoice:'ar-MA-MounaNeural'},
+    {id:'voice-31', name:'حامد', gender:'Male', country:'السعودية', edgeVoice:'ar-SA-HamedNeural'},
+    {id:'voice-32', name:'زارية', gender:'Female', country:'السعودية', edgeVoice:'ar-SA-ZariyahNeural'}
+  ];
+  var COUNTRY = {'Egypt':'مصر','Morocco':'المغرب','Saudi Arabia':'السعودية','United Arab Emirates':'الإمارات',
+    'Algeria':'الجزائر','Tunisia':'تونس','Syria':'سوريا','Jordan':'الأردن','Lebanon':'لبنان','Iraq':'العراق',
+    'Kuwait':'الكويت','Qatar':'قطر','Bahrain':'البحرين','Oman':'عمان','Yemen':'اليمن','Libya':'ليبيا'};
+
+  /* ---------- helpers ---------- */
+  function setStatus(id, msg, cls){
+    var el = $(id); el.textContent = msg || '';
+    el.className = 'status' + (cls ? ' ' + cls : '');
+  }
+  function bar(id, frac){
+    var b = $(id);
+    if (frac === null || frac === undefined){ b.style.display = 'none'; b.firstElementChild.style.width = '0'; return; }
+    b.style.display = 'block';
+    b.firstElementChild.style.width = Math.max(0, Math.min(1, frac)) * 100 + '%';
+  }
+  function words(t){
+    return (t || '').trim().split(/\s+/).filter(Boolean).length;
+  }
+  function parseJson(raw){
+    if (!raw) throw new Error('لم يعد النموذج بأي نص.');
+    var s = String(raw).trim();
+    s = s.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+    try { return JSON.parse(s); } catch(e){}
+    var a = s.indexOf('{'), b = s.lastIndexOf('}');
+    if (a >= 0 && b > a){ try { return JSON.parse(s.slice(a, b + 1)); } catch(e){} }
+    var c = s.indexOf('['), d = s.lastIndexOf(']');
+    if (c >= 0 && d > c){ try { return JSON.parse(s.slice(c, d + 1)); } catch(e){} }
+    throw new Error('تعذر قراءة رد النموذج. جرّب مرة أخرى أو اختر محركاً آخر.');
+  }
+  function download(name, blob){
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+  function safeName(s){
+    return (s || 'episode').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'episode';
+  }
+
+  /* ---------- voices ---------- */
+  function voiceLabel(v){
+    var g = v.gender === 'Female' ? 'أنثى' : (v.gender === 'Male' ? 'ذكر' : '');
+    var c = COUNTRY[v.country] || v.country || '';
+    return v.name + (c ? ' — ' + c : '') + (g ? ' (' + g + ')' : '');
+  }
+  function fillVoices(list){
+    [['voiceA', cfg.voiceA], ['voiceB', cfg.voiceB]].forEach(function(pair){
+      var sel = $('#' + pair[0]);
+      sel.innerHTML = '';
+      list.forEach(function(v){
+        var o = document.createElement('option');
+        o.value = v.id; o.textContent = voiceLabel(v);
+        if (v.id === pair[1]) o.selected = true;
+        sel.appendChild(o);
+      });
+      if (!sel.value && list.length) sel.value = list[0].id;
+      cfg[pair[0]] = sel.value;
+    });
+  }
+  function loadVoices(){
+    fetch('https://freeapi.pro/api/voices').then(function(r){ return r.json(); }).then(function(d){
+      var list = (d && d.voices ? d.voices : []).filter(function(v){
+        return String(v.edgeVoice || '').indexOf('ar') === 0;
+      }).map(function(v){
+        return {id:v.id, name:v.name, gender:v.gender, country:v.country, edgeVoice:v.edgeVoice};
+      });
+      if (!list.length) throw new Error('empty');
+      fillVoices(list);
+    }).catch(function(){
+      fillVoices(FALLBACK_VOICES);
+    });
+  }
+
+  /* ---------- settings binding ---------- */
+  $('#key').value = cfg.key || '';
+  $('#model').value = cfg.model;
+  $('#minutes').value = String(cfg.minutes);
+  $('#key').addEventListener('input', function(){ cfg.key = this.value.trim(); saveCfg(); });
+  $('#model').addEventListener('change', function(){ cfg.model = this.value; saveCfg(); });
+  $('#minutes').addEventListener('change', function(){ cfg.minutes = this.value; saveCfg(); });
+  $('#voiceA').addEventListener('change', function(){ cfg.voiceA = this.value; saveCfg(); });
+  $('#voiceB').addEventListener('change', function(){ cfg.voiceB = this.value; saveCfg(); });
+
+  /* ---------- PDF ---------- */
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+  var drop = $('#drop'), fileInput = $('#file');
+  drop.addEventListener('click', function(){ fileInput.click(); });
+  drop.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fileInput.click(); } });
+  ['dragenter','dragover'].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave','drop'].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function(e){
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) handleFile(f);
+  });
+  fileInput.addEventListener('change', function(){ if (this.files && this.files[0]) handleFile(this.files[0]); });
+
+  function handleFile(file){
+    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf'){
+      setStatus('#extractStatus', 'هذا ليس ملف PDF.', 'err'); return;
+    }
+    state.fileName = file.name;
+    state.turns = []; resetOutputs();
+    setStatus('#extractStatus', 'جارٍ استخراج النص...');
+    bar('#extractBar', 0);
+    readPdf(file).then(function(res){
+      state.text = res.text; state.pages = res.pages;
+      bar('#extractBar', null);
+      var w = words(state.text);
+      $('#fileMeta').textContent = file.name + ' · ' + res.pages + ' صفحة · ' + state.text.length.toLocaleString('ar') + ' حرف · ' + w.toLocaleString('ar') + ' كلمة';
+      if (w < 120){
+        setStatus('#extractStatus', 'النص المستخرج قليل جداً. قد يكون الكتاب صوراً ممسوحة. استخدم خيار لصق النص.', 'err');
+      } else {
+        setStatus('#extractStatus', 'تم استخراج النص. راجع الإعدادات ثم اضغط «اكتب الحوار».', 'ok');
+      }
+    }).catch(function(err){
+      bar('#extractBar', null);
+      setStatus('#extractStatus', 'تعذر قراءة الملف: ' + err.message, 'err');
+    });
+  }
+
+  function readPdf(file){
+    return file.arrayBuffer().then(function(buf){
+      return pdfjsLib.getDocument({ data: buf }).promise;
+    }).then(function(pdf){
+      var total = Math.min(pdf.numPages, 400);
+      var out = [];
+      var chain = Promise.resolve();
+      for (var p = 1; p <= total; p++){
+        (function(p){
+          chain = chain.then(function(){
+            return pdf.getPage(p).then(function(page){
+              return page.getTextContent().then(function(tc){
+                var lines = [], line = '', lastY = null;
+                tc.items.forEach(function(it){
+                  var y = it.transform ? it.transform[5] : null;
+                  if (lastY !== null && y !== null && Math.abs(y - lastY) > 6){
+                    if (line.trim()) lines.push(line.trim());
+                    line = '';
+                  }
+                  line += (it.str || '') + ' ';
+                  if (y !== null) lastY = y;
+                });
+                if (line.trim()) lines.push(line.trim());
+                out.push(lines.join('\n'));
+                bar('#extractBar', p / total);
+                setStatus('#extractStatus', 'استخراج النص: صفحة ' + p + ' من ' + total);
+              });
+            });
+          });
+        })(p);
+      }
+      return chain.then(function(){ return { text: out.join('\n\n'), pages: total }; });
+    });
+  }
+
+  $('#usePasted').addEventListener('click', function(){
+    var t = $('#pasted').value.trim();
+    if (words(t) < 120){ setStatus('#extractStatus', 'النص قصير جداً (أقل من 120 كلمة).', 'err'); return; }
+    state.text = t; state.pages = 0; state.fileName = 'نص ملصق';
+    state.turns = []; resetOutputs();
+    $('#fileMeta').textContent = 'نص ملصق · ' + words(t).toLocaleString('ar') + ' كلمة';
+    setStatus('#extractStatus', 'تم اعتماد النص. اضغط «اكتب الحوار».', 'ok');
+  });
+
+  /* ---------- Gemini ---------- */
+  function gemini(prompt, opts){
+    opts = opts || {};
+    if (!cfg.key) return Promise.reject(new Error('لا يوجد مفتاح Gemini. أضفه في الإعدادات، أو جرّب الأصوات على نص جاهز.'));
+    var gen = { temperature: 0.95, maxOutputTokens: opts.maxTokens || 8192 };
+    if (opts.json !== false) gen.responseMimeType = 'application/json';
+    gen.thinkingConfig = { thinkingBudget: 0 };
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(cfg.model) +
+      ':generateContent?key=' + encodeURIComponent(cfg.key);
+    function call(body){
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      }).then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(d){
+          if (r.ok) return d;
+          var msg = (d && d.error && d.error.message) || ('HTTP ' + r.status);
+          var err = new Error(msg); err.status = r.status; throw err;
+        });
+      });
+    }
+    var body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: gen };
+    return call(body).catch(function(err){
+      if (err.status === 400 && /thinking/i.test(err.message)){
+        delete gen.thinkingConfig;
+        return call(body);
+      }
+      throw err;
+    }).then(function(d){
+      var cand = d && d.candidates && d.candidates[0];
+      if (!cand) throw new Error('لم يعد النموذج بأي نتيجة.');
+      var parts = (cand.content && cand.content.parts) || [];
+      var txt = parts.map(function(p){ return p.text || ''; }).join('');
+      if (!txt && cand.finishReason === 'MAX_TOKENS') throw new Error('انقطع رد النموذج. جرّب حلقة أقصر أو محركاً آخر.');
+      return txt;
+    });
+  }
+
+  function sampleText(t, n){
+    if (t.length <= n) return t;
+    var part = Math.floor(n / 3);
+    var mid = Math.floor(t.length / 2) - Math.floor(part / 2);
+    return t.slice(0, part) + '\n[...]\n' + t.slice(mid, mid + part) + '\n[...]\n' + t.slice(t.length - part);
+  }
+  function evenSlices(t, n){
+    var out = [], size = Math.ceil(t.length / n);
+    for (var i = 0; i < n; i++){
+      out.push(t.slice(i * size, Math.min(t.length, (i + 1) * size + 400)));
+    }
+    return out;
+  }
+
+  var RULES = [
+    'الشخصيتان عالِمان: «أ» يشرح ويفكك الأفكار، و«ب» يناقش ويسائل ويسأل عما ينفع به القارئ العادي، ويختلف مع «أ» حين يستحق الأمر خلافاً حقيقياً.',
+    'الفصحى المعيارية فقط: لا كلمات عامية ولا لهجة، ولا كلمات لاتينية. عرّب أسماء الأعلام والمصطلحات.',
+    'اكتب الأرقام بالحروف (مثال: «ثلاثة في المئة»)، وتجنب الرموز والأقواس والاختصارات.',
+    'جمل قصيرة، وأسلوب برنامج حواري ثقافي رصين على طريقة الجزيرة: سؤال واضح ثم شرح ثم مثال ثم اعتراض.',
+    'استخدم أمثلة الكتاب نفسها وحكاياته وأرقامه، لا كلاماً عاماً عن الموضوع.',
+    'كل مداخلة بين ثلاثين وتسعين كلمة. لا تكتب أسماء المتحدثين داخل النص، ولا توجيهات مسرحية، ولا عناوين فرعية.',
+    'لا تكرر نفس الفكرة بصياغتين، ولا تفتتح كل مداخلة بعبارة الترحيب.'
+  ].join('\n- ');
+
+  function sectionPrompt(o){
+    var head = o.i === 0 ? 'هذه هي المداخلة الأولى من الحلقة: ابدأ بافتتاحية برنامج حواري رصين تحدد سؤال الحلقة وتضع السياق، بلا أسماء أشخاص حقيقيين.' : '';
+    var tail = o.i === o.total - 1 ? 'هذه هي المداخلة الأخيرة: اختم بخلاصة تجمع الفكرة، وبما ينبغي أن يفعله المستمع بعد الحلقة.' : '';
+    return 'أنت معدّ حوار لبرنامج ثقافي بالفصحى عنوانه: «' + o.title + '». السؤال المحوري: ' + o.question + '\n\n' +
+      'المحور رقم ' + (o.i + 1) + ' من ' + o.total + ': «' + o.sec.heading + '». المطلوب شرحه: ' + (o.sec.focus || '') + '\n' + head + ' ' + tail + '\n\n' +
+      'هذا مقتطف من الكتاب لهذا المحور، اعتمد عليه في الأمثلة والتفاصيل:\n"""\n' + o.part + '\n"""\n\n' +
+      'قواعد الحوار:\n- ' + RULES + '\n\n' +
+      'اكتب حوار هذا المحور وحده، بطول يقارب ' + o.words + ' كلمة في المجموع. أعد كائن JSON فقط بالشكل: {"turns":[{"s":"A","t":"النص"},{"s":"B","t":"النص"}]}';
+  }
+
+  function renderScript(){
+    var box = $('#scriptBox');
+    if (!state.turns.length){ box.innerHTML = '<p class="empty">لم يُكتب الحوار بعد.</p>'; return; }
+    var html = state.turns.map(function(t){
+      var cls = t.s === 'B' ? 'turn b' : 'turn';
+      var who = t.s === 'B' ? 'العالم الثاني' : 'العالم الأول';
+      return '<div class="' + cls + '"><span class="who">' + who + '</span><p>' + escapeHtml(t.t) + '</p></div>';
+    }).join('');
+    box.innerHTML = html;
+    var w = state.turns.reduce(function(a, t){ return a + words(t.t); }, 0);
+    $('#scriptMeta').textContent = 'مجموع الكلمات: ' + w.toLocaleString('ar') + ' · المدة المتوقعة نحو ' + Math.round(w / 120) + ' دقيقة · عدد المداخلات: ' + state.turns.length;
+    $('#downloadScript').disabled = false;
+    $('#makeAudio').disabled = false;
+  }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function resetOutputs(){
+    state.audioUrl = null;
+    $('#player').hidden = true; $('#player').removeAttribute('src');
+    $('#downloadAudio').disabled = true;
+    $('#downloadScript').disabled = !state.turns.length;
+    $('#makeAudio').disabled = !state.turns.length;
+    setStatus('#audioStatus', ''); bar('#audioBar', null);
+    setStatus('#scriptStatus', ''); bar('#scriptBar', null);
+    renderScript();
+  }
+
+  /* ---------- script generation ---------- */
+  var busy = false;
+  $('#makeScript').addEventListener('click', function(){
+    if (busy) return;
+    if (words(state.text) < 120){
+      setStatus('#scriptStatus', 'حمّل كتاباً أولاً، أو الصق نصاً لا يقل عن 120 كلمة.', 'err'); return;
+    }
+    busy = true; $('#makeScript').disabled = true; $('#demo').disabled = true;
+    state.turns = []; resetOutputs();
+    var minutes = parseInt(cfg.minutes, 10) || 20;
+    var totalWords = Math.round(minutes * 120);
+    var nSec = Math.max(3, Math.min(8, Math.round(minutes / 3)));
+    bar('#scriptBar', 0.03);
+    setStatus('#scriptStatus', 'أقرأ الكتاب وأرسم خطة الحلقة...');
+
+    var sample = sampleText(state.text, 26000);
+    var outlinePrompt = 'أنت معدّ برامج حوارية ثقافية بالفصحى على طريقة برامج النقاش الرصينة.\n' +
+      'أعد خطة حلقة بودكاست مدتها ' + minutes + ' دقيقة عن الكتاب التالي.\n\n' +
+      'نص من الكتاب:\n"""\n' + sample + '\n"""\n\n' +
+      'أعد كائن JSON فقط بالشكل: {"title":"عنوان الحلقة","question":"السؤال المحوري","sections":[{"heading":"عنوان المحور","focus":"الفكرة التي تُشرح"}]}\n' +
+      'شروط: ' + nSec + ' محاور بالضبط، تغطي الكتاب من أوله إلى آخره بترتيب منطقي، كل محور فكرة واحدة، والعنوان موجز وجذاب بلا مبالغة.';
+
+    gemini(outlinePrompt).then(function(raw){
+      var outline = parseJson(raw);
+      if (!outline || !outline.sections || !outline.sections.length) throw new Error('الخطة جاءت فارغة.');
+      state.title = outline.title || 'حلقة';
+      var secs = outline.sections.slice(0, nSec);
+      var slices = evenSlices(state.text, secs.length);
+      var perSec = Math.max(120, Math.round(totalWords / secs.length));
+      var chain = Promise.resolve();
+      secs.forEach(function(sec, i){
+        chain = chain.then(function(){
+          setStatus('#scriptStatus', 'أكتب المحور ' + (i + 1) + ' من ' + secs.length + ': ' + sec.heading);
+          bar('#scriptBar', 0.05 + 0.9 * (i / secs.length));
+          return gemini(sectionPrompt({
+            title: state.title, question: outline.question || '', sec: sec,
+            i: i, total: secs.length, part: slices[i] || '', words: perSec
+          }), { maxTokens: 8192 }).then(function(raw2){
+            var d = parseJson(raw2);
+            var turns = (d && d.turns ? d.turns : []).map(function(t){
+              return { s: (t.s === 'B' ? 'B' : 'A'), t: String(t.t || '').replace(/\s+/g, ' ').trim() };
+            }).filter(function(t){ return t.t.length > 2; });
+            if (!turns.length) throw new Error('المحور ' + (i + 1) + ' جاء فارغاً.');
+            state.turns = state.turns.concat(turns);
+            renderScript();
+          });
+        });
+      });
+      return chain;
+    }).then(function(){
+      bar('#scriptBar', 1);
+      setStatus('#scriptStatus', 'تمت كتابة الحوار. اسمع الأصوات أو أنتج الملف الصوتي.', 'ok');
+    }).catch(function(err){
+      bar('#scriptBar', null);
+      setStatus('#scriptStatus', 'توقف: ' + err.message, 'err');
+    }).then(function(){
+      busy = false; $('#makeScript').disabled = false; $('#demo').disabled = false;
+      $('#makeAudio').disabled = !state.turns.length;
+      $('#downloadScript').disabled = !state.turns.length;
+    });
+  });
+
+  /* ---------- demo ---------- */
+  $('#demo').addEventListener('click', function(){
+    state.title = 'سيكولوجية المال: لماذا لا ينجح الذكي في المال؟';
+    state.turns = [
+      {s:'A', t:'أهلاً بكم في حلقة جديدة. نتحدث اليوم عن كتاب يرى أن المال ليس علماً تُحسب نتائجه بالمعادلات، بل سلوك يتشكل بالصبر والانضباط على مدى سنوات طويلة. ومعي زميلي، أهلاً بك.'},
+      {s:'B', t:'أهلاً بك. لكن دعني أبدأ باعتراض، لأن العنوان يوحي بأن المال مسألة مزاج. أليس في الأمر معرفة وحساب أيضاً؟'},
+      {s:'A', t:'فيهما، لكن الكتاب يذهب إلى أبعد من ذلك. يقول إن الناس جميعاً يلعبون لعبة مختلفة، لأن لكل واحد تاريخه مع المال وسنّه وظروفه. من بدأ الاستثمار في العشرين ليس كمن بدأ في الخمسين.'},
+      {s:'B', t:'هذه نقطة قوية، وأراها تخفف عن القارئ إحساسه بالتقصير. لكنها قد تصير عذراً للتقاعس. الفرق بين الفهم والتبرير خط رفيع.'},
+      {s:'A', t:'نعم، والكتاب لا يطلب منك أن تفهم فقط، بل أن تتصرف. وأشهر مثال فيه أن الصبر أعظم من العبقرية: رجل عادي يدخر بانتظام ثلاثين سنة قد يتجاوز عالماً رياضياتياً يخطئ مرة واحدة في توقيت خطأ.'},
+      {s:'B', t:'هنا أسأل عن الحدود. الصبر على استثمار رديء ليس فضيلة، بل عناد. فما الذي يفرق بين الصبر والإنكار؟'},
+      {s:'A', t:'التخطيط لما يمكن أن يسوء. من يعرف أن السوق قد يهبط نصف قيمته ويبقى قادراً على النوم، فهو صبور حقاً. ومن لا يحتمل ذلك فهو يقامر وسماه صبراً.'},
+      {s:'B', t:'إذاً الخلاصة التي أخرج بها كمستمع: لا أسأل كيف أزيد دخلي فقط، بل كيف أضبط سلوكي مع ما أملك. هذا ما يستحق أن نبقى عليه.'},
+      {s:'A', t:'وهذا بالضبط ما يفعله الكتاب: ينقل السؤال من العقل إلى السلوك، ومن الطمع إلى الاكتفاء. شكراً لكم على المتابعة، وإلى حلقة أخرى.'}
+    ];
+    renderScript();
+    setStatus('#scriptStatus', 'هذا نص تجريبي قصير لسماع الصوتين فقط. لتوليد حلقة كاملة من كتابك، أضف مفتاح Gemini واضغط «اكتب الحوار».');
+    $('#makeAudio').disabled = false;
+  });
+
+  /* ---------- script download ---------- */
+  $('#downloadScript').addEventListener('click', function(){
+    if (!state.turns.length) return;
+    var lines = [state.title || 'حلقة بودكاست', 'من كتاب: ' + (state.fileName || '—'), ''];
+    state.turns.forEach(function(t){
+      lines.push((t.s === 'B' ? 'العالم الثاني: ' : 'العالم الأول: ') + t.t, '');
+    });
+    download(safeName(state.title) + '.txt', new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' }));
+  });
+
+  /* ---------- TTS ---------- */
+  function splitText(text, max){
+    var parts = [], buf = '';
+    var sentences = String(text).replace(/\s+/g, ' ').split(/(?<=[.!?؟؛:،])\s+/);
+    sentences.forEach(function(s){
+      if ((buf + ' ' + s).trim().length > max){
+        if (buf.trim()) parts.push(buf.trim());
+        if (s.length > max){
+          var words = s.split(' ');
+          var line = '';
+          words.forEach(function(w){
+            if ((line + ' ' + w).length > max){ parts.push(line.trim()); line = ''; }
+            line += ' ' + w;
+          });
+          buf = line.trim();
+        } else { buf = s; }
+      } else { buf = (buf + ' ' + s).trim(); }
+    });
+    if (buf.trim()) parts.push(buf.trim());
+    return parts.filter(function(p){ return p.length > 1; });
+  }
+
+  function ttsChunk(text, voiceId){
+    var body = JSON.stringify({ text: text, voice: voiceId });
+    function attempt(n){
+      return fetch('https://freeapi.pro/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: body
+      }).then(function(r){
+        if (r.ok) return r.arrayBuffer().then(function(b){
+          if (b.byteLength < 800) throw new Error('ملف صوتي فارغ');
+          return new Uint8Array(b);
+        });
+        return r.text().then(function(t){
+          throw new Error('HTTP ' + r.status + ' ' + String(t).slice(0, 160));
+        });
+      }).catch(function(err){
+        if (n >= 3) throw err;
+        return sleep(1500 * n).then(function(){ return attempt(n + 1); });
+      });
+    }
+    return attempt(1);
+  }
+
+  $('#makeAudio').addEventListener('click', function(){
+    if (busy || !state.turns.length) return;
+    busy = true; $('#makeAudio').disabled = true;
+    var chunks = [];
+    state.turns.forEach(function(t){
+      splitText(t.t, 900).forEach(function(c){ chunks.push({ s: t.s, text: c }); });
+    });
+    var parts = [];
+    var started = Date.now();
+    bar('#audioBar', 0.01);
+    setStatus('#audioStatus', 'أولّد الصوت: ' + chunks.length + ' مقطعاً. اترك الصفحة مفتوحة.');
+
+    var chain = Promise.resolve();
+    chunks.forEach(function(c, i){
+      chain = chain.then(function(){
+        var voice = c.s === 'B' ? cfg.voiceB : cfg.voiceA;
+        return ttsChunk(c.text, voice).then(function(bytes){
+          parts.push(bytes);
+          var frac = (i + 1) / chunks.length;
+          bar('#audioBar', frac);
+          var elapsed = (Date.now() - started) / 1000;
+          var remain = elapsed / (i + 1) * (chunks.length - i - 1);
+          setStatus('#audioStatus', 'مقطع ' + (i + 1) + ' من ' + chunks.length +
+            ' · مضى ' + Math.round(elapsed) + ' ثانية · الباقي نحو ' + Math.round(remain) + ' ثانية');
+        });
+      });
+    });
+
+    chain.then(function(){
+      var total = parts.reduce(function(a, p){ return a + p.length; }, 0);
+      var merged = new Uint8Array(total);
+      var off = 0;
+      parts.forEach(function(p){ merged.set(p, off); off += p.length; });
+      var blob = new Blob([merged], { type: 'audio/mpeg' });
+      if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
+      state.audioUrl = URL.createObjectURL(blob);
+      state.mp3Name = safeName(state.title) + '.mp3';
+      var player = $('#player');
+      player.src = state.audioUrl; player.hidden = false;
+      $('#downloadAudio').disabled = false;
+      bar('#audioBar', 1);
+      player.addEventListener('loadedmetadata', function once(){
+        player.removeEventListener('loadedmetadata', once);
+        var d = player.duration;
+        var mm = Math.floor(d / 60), ss = Math.round(d % 60);
+        setStatus('#audioStatus', 'تم. المدة: ' + mm + ' دقيقة و' + ss + ' ثانية · الحجم: ' + (blob.size / 1048576).toFixed(1) + ' ميغابايت', 'ok');
+      });
+      $('#audioNote').textContent = 'الملف بصيغة MP3 من محرك Edge المجاني. جاهز للتحميل أو للمشاركة.';
+    }).catch(function(err){
+      bar('#audioBar', null);
+      setStatus('#audioStatus', 'توقف توليد الصوت: ' + err.message + ' — يمكنك إعادة المحاولة، وسيبدأ من جديد.', 'err');
+    }).then(function(){
+      busy = false; $('#makeAudio').disabled = false;
+    });
+  });
+
+  $('#downloadAudio').addEventListener('click', function(){
+    if (!state.audioUrl) return;
+    var a = document.createElement('a');
+    a.href = state.audioUrl; a.download = state.mp3Name || 'episode.mp3';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  /* ---------- boot ---------- */
+  loadVoices();
+  renderScript();
+  setStatus('#audioStatus', 'اكتب الحوار أولاً، ثم أنتج الملف الصوتي.');
+})();
+</script>
+</body>
+</html>
