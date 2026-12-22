@@ -75,6 +75,10 @@
   .empty{color:var(--muted);font-size:.9rem}
   audio{width:100%;margin-top:12px;border-radius:12px}
   .note{font-size:.82rem;color:var(--muted);margin-top:14px;line-height:1.6}
+  .privacy{font-size:.87rem;line-height:1.75;color:var(--ink);background:#0a2320;border:1px solid var(--line);
+    border-inline-start:3px solid var(--gold);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+  .privacy b{color:var(--gold);font-weight:600}
+  .privacy.small{font-size:.83rem;margin-top:12px;margin-bottom:0}
   .badge{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin-inline-start:6px}
   .kbd{font-family:ui-monospace,Consolas,monospace;font-size:.82rem;background:#0a2320;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
   footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:22px}
@@ -96,6 +100,12 @@
 
   <section class="card">
     <h2><span class="num">1</span> الكتاب</h2>
+    <p class="privacy">
+      <b>قبل أن ترفع:</b> ملف الكتاب يُقرأ داخل هاتفك ولا يُرفع إلى أي مكان.
+      النص المستخرج يُرسل إلى <b>Google Gemini</b> لكتابة الحوار، والحوار الناتج يُرسل إلى
+      <b>freeapi.pro</b>، خدمة الصوت المجانية، لتحويله إلى ملف MP3.
+      لا نحفظ شيئاً ولا نطلب حساباً، لكن اعلم أن النص يخرج من هاتفك إلى هاتين الخدمتين.
+    </p>
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="اختر ملف PDF">
       <strong>اختر ملف PDF أو اسحبه هنا</strong>
       <span>يُقرأ الكتاب في هاتفك، ولا يُرفع إلى أي خادم.</span>
@@ -165,6 +175,10 @@
       <button id="demo" class="ghost" type="button">جرّب الأصوات على نص جاهز</button>
       <button id="downloadScript" class="ghost" type="button" disabled>حمّل النص</button>
     </div>
+    <p class="privacy small">
+      «اكتب الحوار» يرسل نص الكتاب إلى <b>Google Gemini</b>. و«أنتج الملف الصوتي» يرسل الحوار إلى
+      <b>freeapi.pro</b> ليُحوَّل إلى صوت. لا يُحفظ شيء عندنا، ولا يلزمك حساب.
+    </p>
     <div class="bar" id="scriptBar"><i></i></div>
     <div class="status" id="scriptStatus"></div>
     <div class="script" id="scriptBox"><p class="empty">لم يُكتب الحوار بعد.</p></div>
@@ -186,7 +200,7 @@
   <p class="note">
     الصوت من محرك <b>Edge</b> المجاني عبر <span class="kbd">freeapi.pro</span>: بلا مفتاح ولا تسجيل، ويُعاد ملف MP3 حقيقي.
     كتابة الحوار تحتاج مفتاح Gemini المجاني، لأنها تحتاج نموذجاً لغوياً.
-    كل شيء يجري في متصفحك: الكتاب لا يُرفع إلى أي مكان، والنص يُرسل إلى Google وحدها عند توليد الحوار.
+    ملف الكتاب يُقرأ في هاتفك ولا يُرفع. النص يُرسل إلى Google Gemini، والحوار يُرسل إلى freeapi.pro، ولا يُحفظ شيء.
   </p>
   <footer>صنعه لك نابيل ركيكي · نسخة 1.0</footer>
 </div>
