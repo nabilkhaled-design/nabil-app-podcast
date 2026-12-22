@@ -1037,10 +1037,25 @@
     });
   });
 
+  /* ---------- build check: a cached copy announces itself ---------- */
+  var BUILD = '1.6';
+  function checkBuild(){
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+      if (!d || !d.build || d.build === BUILD) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.style.cssText = 'position:fixed;inset-inline:12px;bottom:12px;z-index:99;background:var(--gold);color:#1d1607;box-shadow:0 6px 18px rgba(0,0,0,.35)';
+      b.textContent = 'هذه نسخة قديمة (' + BUILD + '). النسخة الأحدث ' + d.build + ' — اضغط للتحديث';
+      b.onclick = function(){ location.replace(location.pathname + '?v=' + encodeURIComponent(d.build)); };
+      document.body.appendChild(b);
+    }).catch(function(){});
+  }
+
   /* ---------- boot ---------- */
   loadVoices();
   renderScript();
   renderLibrary();
+  checkBuild();
   setStatus('#audioStatus', 'اكتب الحوار أولاً، ثم أنتج الملف الصوتي.');
 })();
 </script>
