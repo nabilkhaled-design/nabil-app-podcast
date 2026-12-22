@@ -79,6 +79,16 @@
     border-inline-start:3px solid var(--gold);border-radius:10px;padding:10px 12px;margin:0 0 12px}
   .privacy b{color:var(--gold);font-weight:600}
   .privacy.small{font-size:.83rem;margin-top:12px;margin-bottom:0}
+  .libRow{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border:1px solid var(--line);
+    border-radius:12px;padding:12px;margin-top:10px;background:#0a2320}
+  .libMain{min-width:0;flex:1}
+  .libTitle{font-weight:600;font-size:.97rem;margin:0 0 5px;overflow-wrap:anywhere}
+  .libMeta{font-size:.79rem;color:var(--muted);line-height:1.65}
+  .libActions{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+  .libActions button{padding:7px 10px;font-size:.79rem;border-radius:9px}
+  .libActions button.del{background:transparent;color:var(--red);border-color:#3d2b26}
+  .tag{font-size:.71rem;padding:1px 7px;border-radius:99px;border:1px solid var(--line);margin-inline-end:6px}
+  .tag.on{color:var(--green)} .tag.off{color:var(--muted)}
   .badge{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin-inline-start:6px}
   .kbd{font-family:ui-monospace,Consolas,monospace;font-size:.82rem;background:#0a2320;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
   footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:22px}
@@ -195,6 +205,16 @@
     <div class="status" id="audioStatus"></div>
     <audio id="player" controls hidden></audio>
     <p class="note" id="audioNote"></p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">5</span> المكتبة</h2>
+    <p class="privacy small">
+      كل حلقة تُنتجها تُحفظ هنا في هاتفك، بلا حساب وبلا خادم: النص دائماً، والصوت لأحدث الحلقات ضمن مساحة محدودة.
+      إن رفض المتصفح التخزين ستقول الصفحة ذلك صراحةً، ولن يضيع النص من الشاشة.
+    </p>
+    <div class="status" id="libStatus"></div>
+    <div id="libList"><p class="empty">المكتبة فارغة بعد. أول حلقة تكتبها ستظهر هنا.</p></div>
   </section>
 
   <p class="note">
@@ -510,7 +530,7 @@
       setStatus('#scriptStatus', 'حمّل كتاباً أولاً، أو الصق نصاً لا يقل عن 120 كلمة.', 'err'); return;
     }
     busy = true; $('#makeScript').disabled = true; $('#demo').disabled = true;
-    state.turns = []; resetOutputs();
+    state.turns = []; state.episodeId = newEpisodeId(); state.durationSec = 0; resetOutputs();
     var minutes = parseInt(cfg.minutes, 10) || 20;
     var totalWords = Math.round(minutes * 120);
     var nSec = Math.max(3, Math.min(8, Math.round(minutes / 3)));
@@ -554,6 +574,7 @@
     }).then(function(){
       bar('#scriptBar', 1);
       setStatus('#scriptStatus', 'تمت كتابة الحوار. اسمع الأصوات أو أنتج الملف الصوتي.', 'ok');
+      persist(null);
     }).catch(function(err){
       bar('#scriptBar', null);
       setStatus('#scriptStatus', 'توقف: ' + err.message, 'err');
@@ -578,7 +599,9 @@
       {s:'B', t:'إذاً الخلاصة التي أخرج بها كمستمع: لا أسأل كيف أزيد دخلي فقط، بل كيف أضبط سلوكي مع ما أملك. هذا ما يستحق أن نبقى عليه.'},
       {s:'A', t:'وهذا بالضبط ما يفعله الكتاب: ينقل السؤال من العقل إلى السلوك، ومن الطمع إلى الاكتفاء. شكراً لكم على المتابعة، وإلى حلقة أخرى.'}
     ];
+    state.episodeId = newEpisodeId(); state.durationSec = 0;
     renderScript();
+    persist(null);
     setStatus('#scriptStatus', 'هذا نص تجريبي قصير لسماع الصوتين فقط. لتوليد حلقة كاملة من كتابك، أضف مفتاح Gemini واضغط «اكتب الحوار».');
     $('#makeAudio').disabled = false;
   });
@@ -682,10 +705,13 @@
       player.addEventListener('loadedmetadata', function once(){
         player.removeEventListener('loadedmetadata', once);
         var d = player.duration;
+        state.durationSec = d;
+        if (state.episodeId) persist(null);
         var mm = Math.floor(d / 60), ss = Math.round(d % 60);
         setStatus('#audioStatus', 'تم. المدة: ' + mm + ' دقيقة و' + ss + ' ثانية · الحجم: ' + (blob.size / 1048576).toFixed(1) + ' ميغابايت', 'ok');
       });
       $('#audioNote').textContent = 'الملف بصيغة MP3 من محرك Edge المجاني. جاهز للتحميل أو للمشاركة.';
+      if (state.episodeId) persist(blob);
     }).catch(function(err){
       bar('#audioBar', null);
       setStatus('#audioStatus', 'توقف توليد الصوت: ' + err.message + ' — يمكنك إعادة المحاولة، وسيبدأ من جديد.', 'err');
@@ -701,9 +727,235 @@
     document.body.appendChild(a); a.click(); a.remove();
   });
 
+
+  /* ---------- library (IndexedDB) ---------- */
+  var DB_NAME = 'kitab_podcast_db', STORE = 'episodes', AUDIO_BUDGET = 60 * 1024 * 1024;
+  var dbp = null;
+
+  function openDb(){
+    if (dbp) return dbp;
+    dbp = new Promise(function(res, rej){
+      if (!window.indexedDB) return rej(new Error('no-indexeddb'));
+      var req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function(){
+        var db = req.result;
+        if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
+      };
+      req.onsuccess = function(){ res(req.result); };
+      req.onerror = function(){ rej(req.error || new Error('idb-open')); };
+      req.onblocked = function(){ rej(new Error('idb-blocked')); };
+    });
+    return dbp;
+  }
+  function txDone(tx){
+    return new Promise(function(res, rej){
+      tx.oncomplete = function(){ res(); };
+      tx.onerror = function(){ rej(tx.error); };
+      tx.onabort = function(){ rej(tx.error || new Error('abort')); };
+    });
+  }
+  function idbGet(id){
+    return openDb().then(function(db){
+      return new Promise(function(res, rej){
+        var tx = db.transaction(STORE, 'readonly'), r = tx.objectStore(STORE).get(id);
+        r.onsuccess = function(){ res(r.result || null); };
+        r.onerror = function(){ rej(r.error); };
+      });
+    });
+  }
+  function idbAll(){
+    return openDb().then(function(db){
+      return new Promise(function(res, rej){
+        var tx = db.transaction(STORE, 'readonly'), r = tx.objectStore(STORE).getAll();
+        r.onsuccess = function(){ res(r.result || []); };
+        r.onerror = function(){ rej(r.error); };
+      });
+    });
+  }
+  function idbPut(rec){
+    return openDb().then(function(db){
+      var tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).put(rec);
+      return txDone(tx);
+    });
+  }
+  function idbDel(id){
+    return openDb().then(function(db){
+      var tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).delete(id);
+      return txDone(tx);
+    });
+  }
+
+  function setLib(msg, cls){
+    var el = $('#libStatus');
+    el.textContent = msg || '';
+    el.className = 'status' + (cls ? ' ' + cls : '');
+  }
+  function newEpisodeId(){ return 'ep-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7); }
+  function selText(sel){
+    var o = sel && sel.selectedOptions && sel.selectedOptions[0];
+    return o ? o.textContent.trim() : '';
+  }
+  function fmtDur(sec){
+    var mm = Math.floor(sec / 60), ss = Math.round(sec % 60);
+    return mm + ':' + (ss < 10 ? '0' : '') + ss;
+  }
+
+  function pruneAudio(keepId){
+    return idbAll().then(function(all){
+      all.sort(function(a, b){ return new Date(b.date) - new Date(a.date); });
+      var used = 0, changed = [];
+      all.forEach(function(r){
+        if (!r.audio) return;
+        var size = r.audioBytes || 0;
+        if (r.id !== keepId && used + size > AUDIO_BUDGET){
+          r.audio = null; r.audioBytes = 0; changed.push(r);
+        } else {
+          used += size;
+        }
+      });
+      return Promise.all(changed.map(idbPut)).then(function(){ return changed.length; });
+    });
+  }
+
+  function persist(audioBlob){
+    var id = state.episodeId || newEpisodeId();
+    state.episodeId = id;
+    return idbGet(id).then(function(existing){
+      var rec = existing || { id: id, date: new Date().toISOString() };
+      rec.title = state.title || 'حلقة';
+      rec.book = state.fileName || '';
+      rec.script = state.turns.slice();
+      rec.words = state.turns.reduce(function(a, t){ return a + words(t.t); }, 0);
+      rec.minutes = parseInt(cfg.minutes, 10) || 20;
+      rec.voiceA = selText($('#voiceA'));
+      rec.voiceB = selText($('#voiceB'));
+      if (state.durationSec) rec.durationSec = state.durationSec;
+      if (audioBlob){ rec.audio = audioBlob; rec.audioBytes = audioBlob.size; }
+      return idbPut(rec).then(function(){ return pruneAudio(id); }).then(function(){
+        setLib('حُفظت في المكتبة.', 'ok');
+        return renderLibrary();
+      });
+    }).catch(function(err){
+      if (audioBlob){
+        return persist(null).then(function(){
+          setLib('المتصفح رفض تخزين الصوت: المساحة لا تكفي. حفظتُ النص وحده، وزر تحميل MP3 يعمل الآن.', 'err');
+        });
+      }
+      setLib('تعذر الحفظ في هذا المتصفح (' + (err && err.name ? err.name : 'خطأ') + '). النص باقٍ على الشاشة ويمكنك تحميله.', 'err');
+    });
+  }
+
+  function renderLibrary(){
+    return idbAll().then(function(all){
+      all.sort(function(a, b){ return new Date(b.date) - new Date(a.date); });
+      var box = $('#libList');
+      if (!all.length){
+        box.innerHTML = '<p class="empty">المكتبة فارغة بعد. أول حلقة تكتبها ستظهر هنا.</p>';
+        setLib('');
+        return;
+      }
+      var withAudio = all.filter(function(r){ return !!r.audio; });
+      var bytes = withAudio.reduce(function(a, r){ return a + (r.audioBytes || 0); }, 0);
+      box.innerHTML = all.map(function(r){
+        var dateTxt = new Date(r.date).toLocaleString('ar-MA', { dateStyle: 'medium', timeStyle: 'short' });
+        var sec = r.durationSec || Math.round((r.words || 0) / 120 * 60);
+        return '<div class="libRow" data-id="' + r.id + '">' +
+          '<div class="libMain">' +
+            '<p class="libTitle">' + escapeHtml(r.title || 'حلقة') + '</p>' +
+            '<div class="libMeta">' + escapeHtml(dateTxt) + ' · ' + fmtDur(sec) + ' · ' + escapeHtml(r.book || '') + '<br>' +
+            'الصوتان: ' + escapeHtml(r.voiceA || '') + ' / ' + escapeHtml(r.voiceB || '') + ' · ' +
+            '<span class="tag ' + (r.audio ? 'on' : 'off') + '">' + (r.audio ? 'صوت محفوظ' : 'نص فقط') + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="libActions">' +
+            '<button class="ghost small" data-act="open" type="button">افتح</button>' +
+            '<button class="ghost small" data-act="txt" type="button">النص</button>' +
+            (r.audio ? '<button class="ghost small" data-act="mp3" type="button">MP3</button>' : '') +
+            '<button class="del small" data-act="del" type="button">حذف</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+      setLib(all.length + ' حلقة محفوظة · الصوت محفوظ في ' + withAudio.length + ' منها (' +
+        (bytes / 1048576).toFixed(1) + ' ميغابايت من أصل 60) · النص محفوظ لكل الحلقات.');
+    }).catch(function(err){
+      setLib('المكتبة غير متاحة في هذا المتصفح (' + (err && err.name ? err.name : 'خطأ') + '). التوليد والتحميل يعملان عادياً.', 'err');
+    });
+  }
+
+  function scriptText(r){
+    var lines = [r.title || 'حلقة بودكاست', 'من كتاب: ' + (r.book || '—'), ''];
+    (r.script || []).forEach(function(t){
+      lines.push((t.s === 'B' ? 'العالم الثاني: ' : 'العالم الأول: ') + t.t, '');
+    });
+    return lines.join('\n');
+  }
+
+  function openEpisode(id){
+    return idbGet(id).then(function(r){
+      if (!r) return;
+      state.episodeId = r.id;
+      state.title = r.title;
+      state.fileName = r.book || state.fileName;
+      state.turns = (r.script || []).slice();
+      state.durationSec = r.durationSec || 0;
+      renderScript();
+      var player = $('#player');
+      if (r.audio){
+        if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
+        state.audioUrl = URL.createObjectURL(r.audio);
+        state.mp3Name = safeName(r.title) + '.mp3';
+        player.src = state.audioUrl;
+        player.hidden = false;
+        $('#downloadAudio').disabled = false;
+        setStatus('#audioStatus', 'صوت محفوظ في المكتبة · ' + (r.audioBytes / 1048576).toFixed(1) + ' ميغابايت', 'ok');
+      } else {
+        player.hidden = true; player.removeAttribute('src');
+        $('#downloadAudio').disabled = true;
+        setStatus('#audioStatus', 'هذه الحلقة محفوظة كنص فقط (الصوت لم يُحفظ). يمكنك إعادة توليد الصوت من زر «أنتج الملف الصوتي».');
+      }
+      setStatus('#scriptStatus', 'حلقة من المكتبة: ' + (r.title || ''), 'ok');
+      $('#scriptBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  $('#libList').addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    var row = btn.closest('.libRow');
+    var id = row && row.getAttribute('data-id');
+    if (!id) return;
+    var act = btn.getAttribute('data-act');
+    if (act === 'open'){ openEpisode(id); return; }
+    if (act === 'del'){
+      if (!window.confirm('أحذف هذه الحلقة من المكتبة؟')) return;
+      idbDel(id).then(function(){
+        if (state.episodeId === id){ state.episodeId = null; }
+        setLib('حُذفت الحلقة.', 'ok');
+        return renderLibrary();
+      }).catch(function(err){
+        setLib('تعذر الحذف: ' + (err && err.name ? err.name : 'خطأ'), 'err');
+      });
+      return;
+    }
+    idbGet(id).then(function(r){
+      if (!r) return;
+      if (act === 'txt') download(safeName(r.title) + '.txt', new Blob([scriptText(r)], { type: 'text/plain;charset=utf-8' }));
+      if (act === 'mp3' && r.audio){
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(r.audio);
+        a.download = safeName(r.title) + '.mp3';
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+      }
+    });
+  });
+
   /* ---------- boot ---------- */
   loadVoices();
   renderScript();
+  renderLibrary();
   setStatus('#audioStatus', 'اكتب الحوار أولاً، ثم أنتج الملف الصوتي.');
 })();
 </script>
