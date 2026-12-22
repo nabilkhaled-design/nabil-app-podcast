@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>من كتاب إلى بودكاست · نسخة 1.5</title>
+<title>من كتاب إلى بودكاست · نسخة 1.6</title>
 <meta name="description" content="ارفع كتاباً بصيغة PDF واحصل على حلقة بودكاست حوارية بالفصحى بين عالمين، بصوتين مختلفين، مع النص الكامل وملف صوتي قابل للتحميل.">
 <meta name="theme-color" content="#0e2f2c">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%230e2f2c'/><g fill='none' stroke='%23e3b23c' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'><path d='M40 62c0-6 5-11 11-11h38v92H51c-6 0-11-5-11-11z'/><path d='M152 62c0-6-5-11-11-11H103v92h38c6 0 11-5 11-11z'/><path d='M96 143v18'/></g><circle cx='96' cy='52' r='9' fill='%234fbf9f'/></svg>">
@@ -108,7 +108,7 @@
       <div>
         <h1>من كتاب إلى بودكاست</h1>
         <p class="sub">ارفع كتاباً PDF، واحصل على حلقة حوارية بالفصحى بين عالمين، بصوتين مختلفين، مع النص الكامل وملف MP3.</p>
-        <p class="build">نسخة 1.5 · 22 دجنبر 2026 · 18:10</p>
+        <p class="build">نسخة 1.6 · 22 دجنبر 2026 · 18:14</p>
       </div>
     </div>
   </header>
@@ -449,7 +449,14 @@
       }).then(function(r){
         return r.json().catch(function(){ return {}; }).then(function(d){
           if (r.ok) return d;
-          var msg = (d && d.error && d.error.message) || ('HTTP ' + r.status);
+          var raw = (d && d.error && d.error.message) || ('HTTP ' + r.status);
+          var msg = raw;
+          if (r.status === 400 && /API key not valid|API_KEY_INVALID/i.test(raw))
+            msg = 'المفتاح غير صالح. انسخه كاملاً من aistudio.google.com/apikey والصقه في الإعدادات.';
+          else if (r.status === 403)
+            msg = 'المفتاح مرفوض لهذا الاستخدام. تأكد أنه مفتاح Gemini من Google AI Studio.';
+          else if (r.status === 429)
+            msg = 'الحد المجاني مزدحم الآن. أعد المحاولة بعد دقيقة.';
           var err = new Error(msg); err.status = r.status; throw err;
         });
       });
