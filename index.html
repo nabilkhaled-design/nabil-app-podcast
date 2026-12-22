@@ -367,7 +367,12 @@
           });
         })(p);
       }
-      return chain.then(function(){ return { text: out.join('\n\n'), pages: total }; });
+      return chain.then(function(){
+        var txt = out.join('\n\n');
+        try { txt = txt.normalize('NFKC'); } catch(e){}
+        txt = txt.replace(/\u0640/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n');
+        return { text: txt, pages: total };
+      });
     });
   }
 
