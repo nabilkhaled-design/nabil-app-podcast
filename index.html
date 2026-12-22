@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>من كتاب إلى بودكاست</title>
+<title>من كتاب إلى بودكاست · نسخة 1.5</title>
 <meta name="description" content="ارفع كتاباً بصيغة PDF واحصل على حلقة بودكاست حوارية بالفصحى بين عالمين، بصوتين مختلفين، مع النص الكامل وملف صوتي قابل للتحميل.">
 <meta name="theme-color" content="#0e2f2c">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%230e2f2c'/><g fill='none' stroke='%23e3b23c' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'><path d='M40 62c0-6 5-11 11-11h38v92H51c-6 0-11-5-11-11z'/><path d='M152 62c0-6-5-11-11-11H103v92h38c6 0 11-5 11-11z'/><path d='M96 143v18'/></g><circle cx='96' cy='52' r='9' fill='%234fbf9f'/></svg>">
@@ -31,6 +31,10 @@
   .mark svg{width:24px;height:24px;stroke:var(--gold);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   h1{font-size:1.35rem;margin:0;letter-spacing:.2px}
   .sub{color:var(--muted);font-size:.92rem;margin:6px 0 0}
+  .build{display:inline-block;font-size:.74rem;color:var(--gold);border:1px solid var(--line);border-radius:99px;
+    padding:2px 10px;margin:8px 0 0}
+  .sample{border:1px dashed var(--line);border-radius:12px;padding:12px;margin-top:12px;background:#0a2320}
+  .sampleNote{display:block;font-size:.8rem;color:var(--muted);margin-top:6px}
   .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:14px 0;box-shadow:0 8px 24px rgba(0,0,0,.18)}
   .card h2{font-size:1.02rem;margin:0 0 12px;display:flex;align-items:center;gap:8px}
   .num{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#20180a;font-weight:700;display:grid;place-items:center;font-size:.85rem;flex:0 0 auto}
@@ -104,6 +108,7 @@
       <div>
         <h1>من كتاب إلى بودكاست</h1>
         <p class="sub">ارفع كتاباً PDF، واحصل على حلقة حوارية بالفصحى بين عالمين، بصوتين مختلفين، مع النص الكامل وملف MP3.</p>
+        <p class="build">نسخة 1.5 · 22 دجنبر 2026 · 18:10</p>
       </div>
     </div>
   </header>
@@ -183,7 +188,7 @@
     <h2><span class="num">3</span> الحوار</h2>
     <div class="actions">
       <button id="makeScript" type="button">اكتب الحوار</button>
-      <button id="demo" class="ghost" type="button">جرّب الأصوات على نص جاهز</button>
+
       <button id="downloadScript" class="ghost" type="button" disabled>حمّل النص</button>
     </div>
     <p class="privacy small">
@@ -195,6 +200,11 @@
     <div class="status" id="scriptStatus"></div>
     <div class="script" id="scriptBox"><p class="empty">لم يُكتب الحوار بعد.</p></div>
     <div class="meta" id="scriptMeta"></div>
+    <div class="sample">
+      <button id="playSample" class="ghost small" type="button">استمع إلى نموذج الصوتين (دقيقتان)</button>
+      <span class="sampleNote">نموذج جاهز للاستماع فقط: ليس حلقة من كتابك، ولا يُحفظ في المكتبة، ولا يُنتج ملفاً صوتياً.</span>
+      <audio id="sampleAudio" controls preload="none" src="sample.mp3" hidden></audio>
+    </div>
   </section>
 
   <section class="card">
@@ -240,7 +250,7 @@
   var cfg = Object.assign({}, defaults, JSON.parse(localStorage.getItem(LS) || '{}'));
   function saveCfg(){ try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch(e){} }
 
-  var state = { text:'', fileName:'', pages:0, title:'', turns:[], audioUrl:null, mp3Name:'' };
+  var state = { text:'', fileName:'', pages:0, title:'', turns:[], audioUrl:null, mp3Name:'', realScript:false };
 
   var FALLBACK_VOICES = [
     {id:'voice-13', name:'سلمى', gender:'Female', country:'مصر', edgeVoice:'ar-EG-SalmaNeural'},
@@ -566,7 +576,7 @@
     $('#player').hidden = true; $('#player').removeAttribute('src');
     $('#downloadAudio').disabled = true;
     $('#downloadScript').disabled = !state.turns.length;
-    $('#makeAudio').disabled = !state.turns.length;
+    $('#makeAudio').disabled = !(state.realScript && state.turns.length);
     setStatus('#audioStatus', ''); bar('#audioBar', null);
     setStatus('#scriptStatus', ''); bar('#scriptBar', null);
     renderScript();
@@ -577,10 +587,15 @@
   $('#makeScript').addEventListener('click', function(){
     if (busy) return;
     if (words(state.text) < 120){
-      setStatus('#scriptStatus', 'حمّل كتاباً أولاً، أو الصق نصاً لا يقل عن 120 كلمة.', 'err'); return;
+      setStatus('#scriptStatus', 'حمّل كتاباً أولاً، أو الصق نصاً لا يقل عن 120 كلمة. النموذج القصير أسفل هذا القسم للاستماع فقط، وليس حلقة.', 'err'); return;
     }
-    busy = true; $('#makeScript').disabled = true; $('#demo').disabled = true;
-    state.turns = []; state.episodeId = newEpisodeId(); state.durationSec = 0; resetOutputs();
+    if (!cfg.key){
+      setStatus('#scriptStatus', 'لا يوجد مفتاح Gemini، وبدونه لا يمكن كتابة الحوار. أضف المفتاح في الإعدادات (فوق)، أو استمع إلى النموذج القصير أسفل هذا القسم.', 'err');
+      $('#key').focus();
+      return;
+    }
+    busy = true; $('#makeScript').disabled = true;
+    state.turns = []; state.episodeId = newEpisodeId(); state.durationSec = 0; state.realScript = false; resetOutputs();
     var minutes = parseInt(cfg.minutes, 10) || 20;
     var totalWords = Math.round(minutes * WORDS_PER_MIN);
     state.targetWords = totalWords; state.isDemo = false; state.short = false;
@@ -631,6 +646,7 @@
     }).then(function(){
       var w = wordsOf(state.turns);
       var mins = Math.round(w / WORDS_PER_MIN);
+      state.realScript = w > 0;
       bar('#scriptBar', 1);
       if (w < totalWords * 0.8){
         state.short = true;
@@ -646,32 +662,17 @@
       bar('#scriptBar', null);
       setStatus('#scriptStatus', 'توقف: ' + err.message, 'err');
     }).then(function(){
-      busy = false; $('#makeScript').disabled = false; $('#demo').disabled = false;
-      $('#makeAudio').disabled = !state.turns.length;
+      busy = false; $('#makeScript').disabled = false;
+      $('#makeAudio').disabled = !(state.realScript && state.turns.length);
       $('#downloadScript').disabled = !state.turns.length;
     });
   });
 
-  /* ---------- demo ---------- */
-  $('#demo').addEventListener('click', function(){
-    state.title = 'حلقة تجريبية قصيرة (نص جاهز) — سيكولوجية المال';
-    state.isDemo = true; state.targetWords = 0; state.short = false;
-    state.turns = [
-      {s:'A', t:'أهلاً بكم في حلقة جديدة. نتحدث اليوم عن كتاب يرى أن المال ليس علماً تُحسب نتائجه بالمعادلات، بل سلوك يتشكل بالصبر والانضباط على مدى سنوات طويلة. ومعي زميلي، أهلاً بك.'},
-      {s:'B', t:'أهلاً بك. لكن دعني أبدأ باعتراض، لأن العنوان يوحي بأن المال مسألة مزاج. أليس في الأمر معرفة وحساب أيضاً؟'},
-      {s:'A', t:'فيهما، لكن الكتاب يذهب إلى أبعد من ذلك. يقول إن الناس جميعاً يلعبون لعبة مختلفة، لأن لكل واحد تاريخه مع المال وسنّه وظروفه. من بدأ الاستثمار في العشرين ليس كمن بدأ في الخمسين.'},
-      {s:'B', t:'هذه نقطة قوية، وأراها تخفف عن القارئ إحساسه بالتقصير. لكنها قد تصير عذراً للتقاعس. الفرق بين الفهم والتبرير خط رفيع.'},
-      {s:'A', t:'نعم، والكتاب لا يطلب منك أن تفهم فقط، بل أن تتصرف. وأشهر مثال فيه أن الصبر أعظم من العبقرية: رجل عادي يدخر بانتظام ثلاثين سنة قد يتجاوز عالماً رياضياتياً يخطئ مرة واحدة في توقيت خطأ.'},
-      {s:'B', t:'هنا أسأل عن الحدود. الصبر على استثمار رديء ليس فضيلة، بل عناد. فما الذي يفرق بين الصبر والإنكار؟'},
-      {s:'A', t:'التخطيط لما يمكن أن يسوء. من يعرف أن السوق قد يهبط نصف قيمته ويبقى قادراً على النوم، فهو صبور حقاً. ومن لا يحتمل ذلك فهو يقامر وسماه صبراً.'},
-      {s:'B', t:'إذاً الخلاصة التي أخرج بها كمستمع: لا أسأل كيف أزيد دخلي فقط، بل كيف أضبط سلوكي مع ما أملك. هذا ما يستحق أن نبقى عليه.'},
-      {s:'A', t:'وهذا بالضبط ما يفعله الكتاب: ينقل السؤال من العقل إلى السلوك، ومن الطمع إلى الاكتفاء. شكراً لكم على المتابعة، وإلى حلقة أخرى.'}
-    ];
-    state.episodeId = newEpisodeId(); state.durationSec = 0;
-    renderScript();
-    persist(null);
-    setStatus('#scriptStatus', 'هذه حلقة تجريبية جاهزة مدتها نحو دقيقتين، للاستماع إلى الصوتين فقط. الحلقة الحقيقية بطول المدة التي تختارها تُكتب من كتابك بعد إضافة مفتاح Gemini والضغط على «اكتب الحوار».');
-    $('#makeAudio').disabled = false;
+  /* ---------- sample (listen only, never an episode) ---------- */
+  $('#playSample').addEventListener('click', function(){
+    var a = $('#sampleAudio');
+    a.hidden = false;
+    a.play().catch(function(){ /* the browser will wait for a tap on the player */ });
   });
 
   /* ---------- script download ---------- */
@@ -730,7 +731,11 @@
   }
 
   $('#makeAudio').addEventListener('click', function(){
-    if (busy || !state.turns.length) return;
+    if (busy) return;
+    if (!state.realScript || !state.turns.length){
+      setStatus('#audioStatus', 'لا توجد حلقة بعد. حمّل كتاباً واضغط «اكتب الحوار» أولاً. النموذج القصير للاستماع فقط.', 'err');
+      return;
+    }
     busy = true; $('#makeAudio').disabled = true;
     var chunks = [];
     state.turns.forEach(function(t){
@@ -971,6 +976,7 @@
       state.title = r.title;
       state.fileName = r.book || state.fileName;
       state.turns = (r.script || []).slice();
+      state.realScript = state.turns.length > 0;
       state.durationSec = r.durationSec || 0;
       renderScript();
       var player = $('#player');
